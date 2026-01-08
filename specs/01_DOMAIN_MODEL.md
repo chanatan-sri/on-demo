@@ -1,76 +1,37 @@
 # Domain Model
 
-## Core Types
+## Types
 
-### Ticket
-Represents a task or unit of work.
+### Type: `Operator`
+Union type of supported arithmetic operations.
 ```typescript
-interface Ticket {
-  id: string;            // Unique identifier (e.g., "TKT-101")
-  title: string;         // Short summary
-  description: string;   // Markdown content
-  type: TicketType;      // 'story' | 'bug' | 'task'
-  statusId: string;      // ID of the Column it currently resides in
-  sprintId?: string;     // ID of the Sprint (null if backlog)
-  assigneeId?: string;   // ID of the User assigned
-  priority: 'low' | 'medium' | 'high' | 'critical';
-  parentId?: string;     // ID of parent ticket (for subtasks/epics)
-  childrenIds?: string[]; // IDs of child tickets
-  attachments?: Attachment[];
-  createdAt: string;     // ISO Date
-  updatedAt: string;     // ISO Date
-}
+type Operator = '+' | '-' | '*' | '/' | '^'; // Added '^' for exponentiation
+```
 
-export interface Attachment {
-  id: string;
-  name: string;
-  url: string;
-  type: 'image' | 'pdf' | 'text' | 'other';
-  size: number; // in bytes
+### Interface: `HistoryEntry`
+Represents a single past calculation.
+```typescript
+interface HistoryEntry {
+  id: string;        // Unique ID for the entry
+  expression: string; // E.g., "5 + 3" or "sqrt(9)"
+  result: string;     // E.g., "8"
+  timestamp: number;  // Date.now()
 }
 ```
 
-### TicketType
+### Interface: `CalculatorState`
+Represents the current state of the calculator.
 ```typescript
-type TicketType = 'story' | 'bug' | 'task';
-```
-
-### BoardColumn
-Represents a vertical column on the Kanban board.
-```typescript
-interface BoardColumn {
-  id: string;            // Unique identifier (e.g., "col-todo")
-  title: string;         // Display name (e.g., "To Do")
-  order: number;         // Visual sorting order (0, 1, 2...)
-  limit?: number;        // Optional WIP limit
+interface CalculatorState {
+  currentInput: string;       // The number currently being typed
+  previousInput: string | null; // The number stored before the operator
+  operator: Operator | null;  // The active operator
+  history: HistoryEntry[];    // List of past calculations
 }
 ```
 
-### Sprint
-Represents a time-boxed iteration.
+### Type: `ButtonTypes`
+Categorization of calculator buttons.
 ```typescript
-interface Sprint {
-  id: string;            // Unique identifier
-  name: string;          // e.g., "Sprint 23"
-  goal?: string;         // Optional sprint goal
-  startDate: string;     // ISO Date
-  endDate: string;       // ISO Date
-  status: SprintStatus;  // 'planned' | 'active' | 'completed'
-}
-```
-
-### SprintStatus
-```typescript
-type SprintStatus = 'planned' | 'active' | 'completed';
-```
-
-### User
-Represents a team member.
-```typescript
-interface User {
-  id: string;
-  name: string;
-  avatarUrl?: string;
-  email: string;
-}
+type ButtonType = 'digit' | 'operator' | 'action' | 'unary'; // Added 'unary' for sqrt
 ```
